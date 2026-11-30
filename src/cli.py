@@ -668,6 +668,8 @@ def cmd_run(args, cfg: dict) -> None:
                                          no_score=False, why=False))
     if not args.no_news:
         step("alpha vantage", cmd_refresh_av, Namespace())
+    if not getattr(args, "no_options", False):   # stores today's IV, which builds IV rank
+        step("options", cmd_options, Namespace(tickers=[]))
     step("daily report", cmd_report, Namespace(kind="daily", print=False))
     weekly_day = run_cfg.get("weekly_on", "friday").lower()
     if f"{today:%A}".lower() == weekly_day or args.weekly:
@@ -1053,6 +1055,7 @@ def main() -> None:
     run.add_argument("--weekly", action="store_true", help="write the weekly report today")
     run.add_argument("--no-snapshot", action="store_true", help="skip the Robinhood pull")
     run.add_argument("--no-news", action="store_true", help="skip fetching news")
+    run.add_argument("--no-options", action="store_true", help="skip the IV readings")
     run.add_argument("--no-ideas", action="store_true", help="skip the ideas report")
     run.add_argument("--no-notify", action="store_true", help="don't send notifications")
     run.set_defaults(func=cmd_run)
