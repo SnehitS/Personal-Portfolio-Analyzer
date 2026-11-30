@@ -159,7 +159,9 @@ python -m src.cli notify --test          # send a sample alert to your channels
 python -m src.cli notify                 # send today's alerts from the latest snapshot
 ```
 
-To run it every weekday after the close, register a Windows scheduled task:
+**Daily commit.** With `run.daily_commit` on, `run` writes that day's market odds to `journal/odds/<date>.md`, then commits and pushes only that file. This happens every day, weekends included, which keeps a GitHub contribution streak going. The odds are public Kalshi prices with nothing about your portfolio, so they're safe in a public repo. Anything else you have staged or changed is left out of the commit, though the push also sends any unpushed commits you have on `main`. It only commits on `main` (`run.commit_branch`), since commits on other branches don't count toward the streak. A failed push shows up in the notification like any other failed step.
+
+To run it every day after the close, register a Windows scheduled task. On weekends it only does the daily commit:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\schedule.ps1 -Time 16:30   # local time
