@@ -94,7 +94,7 @@ With no tickers, each command uses the latest snapshot's holdings (and option un
 - Expected move to an expiry is the at-the-money straddle price.
 - 30-day IV is interpolated across expiries, next to 30-day realized volatility.
 - The earnings move isolates the event: the post-earnings straddle minus the variance of ordinary days. It's shown next to the stock's average actual move over recent reports.
-- Each run stores that day's 30-day IV, so IV rank appears once 20+ days have built up. Run `options` daily, e.g. from Task Scheduler.
+- Each run stores that day's 30-day IV, so IV rank appears once 20+ days have built up. `run` does this every day.
 
 News, scores and IV history live in the same SQLite file as the snapshots.
 
@@ -150,7 +150,7 @@ python -m src.cli macro                  # 10-year yield, Fed funds, CPI inflati
 
 ### Running it on a schedule
 
-`run` does the whole day in one go: snapshot, news, Alpha Vantage extras, the daily report, the weekly report on Fridays, alerts and ideas. Then it sends a notification. When a notification goes out, its last line sums up the ideas (for example `Ideas: trim BIG; add TSM; buy $275 TSM`). Ideas never send one on their own: a trim that stands for weeks would otherwise ping you every day. Pass `--no-ideas` to skip them. If a step fails, the error is logged and the remaining steps carry on with stored data. The failure is included in the notification, and the command exits with code 1. It does nothing on weekends unless you pass `--force`.
+`run` does the whole day in one go: snapshot, news, Alpha Vantage extras, option IV readings (for IV rank), the daily report, the weekly report on Fridays, alerts and ideas. Then it sends a notification. When a notification goes out, its last line sums up the ideas (for example `Ideas: trim BIG; add TSM; buy $275 TSM`). Ideas never send one on their own: a trim that stands for weeks would otherwise ping you every day. Pass `--no-ideas` to skip them. If a step fails, the error is logged and the remaining steps carry on with stored data. The failure is included in the notification, and the command exits with code 1. It does nothing on weekends unless you pass `--force`.
 
 ```bash
 python -m src.cli run                    # what the scheduled job runs

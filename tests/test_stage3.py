@@ -287,6 +287,7 @@ def test_run_keeps_going_after_a_failed_step(monkeypatch, tmp_path):
 
     monkeypatch.setattr(cli, "cmd_snapshot", boom)
     monkeypatch.setattr(cli, "cmd_news", lambda a, c: calls.append("news"))
+    monkeypatch.setattr(cli, "cmd_options", lambda a, c: calls.append("options"))
     monkeypatch.setattr(cli, "cmd_report", report)
     monkeypatch.setattr(cli.storage, "load_latest_snapshot", lambda db: None)
     monkeypatch.setattr(notify, "send", lambda m, c: sent.append(m) or {"desktop": "sent"})
@@ -295,7 +296,7 @@ def test_run_keeps_going_after_a_failed_step(monkeypatch, tmp_path):
     args = Namespace(force=False, weekly=False, no_snapshot=False, no_news=False, no_notify=False)
     with pytest.raises(SystemExit):
         cli.cmd_run(args, {"database": str(tmp_path / "x.db")})
-    assert calls == ["snapshot", "news", "daily", "weekly", "alerts"]   # Nov 13 2026 is a Friday
+    assert calls == ["snapshot", "news", "options", "daily", "weekly", "alerts"]   # Nov 13 2026 is a Friday
     assert sent and sent[0].title == "Portfolio: run had problems"
     assert "snapshot failed: no MFA code" in sent[0].body
 
@@ -311,6 +312,7 @@ def test_run_puts_ideas_in_the_notification(monkeypatch, tmp_path):
     sent = []
     alert = [Alert("high", "BIG", "move", "BIG down 6.0% today")]
     monkeypatch.setattr(cli, "cmd_snapshot", lambda a, c: None)
+    monkeypatch.setattr(cli, "cmd_options", lambda a, c: None)
     monkeypatch.setattr(cli, "cmd_report", lambda a, c: alert if a.kind == "alerts" else None)
     monkeypatch.setattr(cli, "cmd_ideas",
                         lambda a, c: ([ideas.Idea("BIG", "trim", -2, 0.3)], None))
