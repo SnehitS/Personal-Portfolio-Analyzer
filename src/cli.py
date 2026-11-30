@@ -628,6 +628,19 @@ def _wait_for_network(minutes: float, check=_online, sleep=None) -> bool:
     return True
 
 
+REPO = Path(__file__).resolve().parents[1]
+
+
+def _journal(cfg: dict, today: date) -> str:
+    """Commit today's market odds (public data only) for a daily GitHub commit."""
+    from src.update_engine import journal
+
+    result = journal.commit_entry(_odds_section(cfg, today), today, REPO,
+                                  cfg.get("run", {}).get("commit_branch", "main"))
+    console.print(f"journal: {result}")
+    return result
+
+
 def cmd_run(args, cfg: dict) -> None:
     """Snapshot, news, reports, alerts and ideas in one go, then notify. Built to run unattended:
     a step that fails is logged and reported, and the rest carry on with stored data."""
@@ -640,6 +653,11 @@ def cmd_run(args, cfg: dict) -> None:
     today = date.today()
     if today.weekday() >= 5 and not args.force:
         console.print(f"{today:%A}: markets are closed, nothing to do (use --force to run anyway).")
+        if run_cfg.get("daily_commit") and _wait_for_network(run_cfg.get("network_wait_min", 10)):
+            try:
+                _journal(cfg, today)
+            except Exception as e:  # noqa: BLE001 - nothing to notify about on a weekend
+                console.print(f"[red]journal failed:[/red] {e}")
         return
     console.print(f"[bold]Run started {datetime.now():%Y-%m-%d %H:%M}[/bold]")
     wait = run_cfg.get("network_wait_min", 10)
@@ -681,6 +699,9 @@ def cmd_run(args, cfg: dict) -> None:
         if result:
             from src.portfolio_analysis import ideas
             idea_line = ideas.headline(*result)
+
+    if run_cfg.get("daily_commit"):
+        step("journal", lambda ns, c: _journal(c, today), Namespace())
 
     snap = storage.load_latest_snapshot(Path(cfg["database"]))
     summary = _day_summary(snap) if snap and snap.taken_at.date() == today else ""

@@ -112,6 +112,8 @@ robinhood:
 run:                            # `run`: what the scheduled job does
   weekly_on: friday             # also write the weekly report on this day
   network_wait_min: 10          # after waking from sleep, wait this long for Wi-Fi
+  daily_commit: true            # commit and push journal/odds/<date>.md every day, weekends too
+  commit_branch: main           # (public Kalshi odds only, nothing about your portfolio)
 
 notify:                         # where `run` sends alerts; secrets go in .env
   channels: [desktop, ntfy]     # any of: desktop (Windows toast), ntfy (phone push), email
